@@ -1,7 +1,7 @@
 #Import Modules
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPixmap,QImage
-from PyQt5.QtWidgets import QPushButton,QLineEdit, QVBoxLayout,QHBoxLayout, QLabel, QWidget,QApplication,QFrame
+from PyQt5.QtWidgets import QPushButton,QLineEdit, QVBoxLayout,QHBoxLayout, QLabel, QWidget,QApplication,QFrame,QLineEdit, QTextBrowser
 from random import choice
 from PIL import Image
 import sys
@@ -57,22 +57,35 @@ new_height=90
 #Resize the QPixmap
 pixmap=pixmap.scaled(new_width, new_height,Qt.KeepAspectRatio, Qt.SmoothTransformation)
  
-# Input for greeting
-name_input=QLineEdit()
-name_input.setPlaceholderText("Enter your name")
-name_input.setStyleSheet("font-size: 16px;")
+# Input for name
+input_field=QLineEdit()
+input_field.setPlaceholderText("Enter your name")
+input_field.setStyleSheet("font-size: 16px;")
 
-greeting_label=QLabel("")
-greeting_label.setStyleSheet("font-size: 18px;")
-greeting_label.setAlignment(Qt.AlignBottom)
+response_browser=QTextBrowser()
+response_browser.setStyleSheet("font-size: 18px;")
+response_browser.setAlignment(Qt.AlignBottom)
 
-#Function to update Greeting Label
-def show_greeting():
-    name=name_input.text()
-    greeting_label.setText(f"Hey there,{name}!. How are you feeling today?")
+# Variable to track state
+state= 'name' # Can be "name" or "feeling"
 
+#Function to handle input
+def handle_input():
+    global state 
+    user_input=input_field.text()
+
+    if state=="name":
+        response_browser.append(f"<b>Hello, {user_input}!</b> How are you feeling today?")
+        input_field.setPlaceholderText("Enter how you're feeling")
+        input_field.clear() # Clear the input field
+        state="feeling" #Change state to expecting feeling input
+    elif state=="feeling":
+        response_browser.append(f"I'm glad to hear you're feeling <b> {user_input} </b>")
+        input_field.setPlaceholderText("Enter your name") #Reset to name input
+        input_field.clear()
+        state="name"
 #Connect Enter key to show_greeting function
-name_input.returnPressed.connect(show_greeting)
+input_field.returnPressed.connect(handle_input)
 
 #Design
 master_layout=QVBoxLayout()
@@ -100,8 +113,8 @@ image_label.setStyleSheet("""
 #Add the title and image next to  each other
 horizontal_layout.addWidget(text)
 horizontal_layout.addWidget(image_label)
-content_layout.addWidget(greeting_label)
-content_layout.addWidget(name_input)
+content_layout.addWidget(response_browser)
+content_layout.addWidget(input_field)
 
 
 
